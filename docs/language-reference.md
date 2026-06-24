@@ -5,6 +5,7 @@ read at a glance by anyone familiar with Rust, TypeScript, or Python, and to map
 cleanly onto WGSL.
 
 - [Kernels](#kernels)
+- [Functions](#functions)
 - [Parameters and buffers](#parameters-and-buffers)
 - [Types](#types)
 - [Builtin values](#builtin-values)
@@ -28,6 +29,36 @@ kernel add(a, b, out) {
 ```
 
 Kernels have no return value; they produce results by writing to buffers.
+
+## Functions
+
+Use `fn` to define reusable, pass-by-value helpers callable from kernels and
+from other functions:
+
+```rust
+fn relu(x: f32) -> f32 {
+    return max(x, 0.0);
+}
+
+fn lerp(a: f32, b: f32, t: f32) -> f32 {
+    return a + (b - a) * t;
+}
+
+kernel activate(input, output) {
+    output[id] = relu(lerp(input[id], 1.0, 0.5));
+}
+```
+
+Rules:
+
+- Parameters are **pass-by-value scalars/vectors** (not storage buffers).
+  An **untyped** function parameter defaults to `f32` (kernels default to
+  `array<f32>`).
+- The return type is declared with `-> Type`; omit it for a `void` function.
+- Builtin values like `id` are **not** available inside functions — pass them in
+  as parameters (`W0236`).
+- Functions must be declared **before** they are used (WGSL define-before-use).
+- Argument count and types are checked (`W0235`, `W0237`).
 
 ## Parameters and buffers
 

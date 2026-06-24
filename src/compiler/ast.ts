@@ -186,7 +186,24 @@ export interface KernelDecl extends Node {
   workgroupSize: [number, number, number];
 }
 
+/**
+ * A user-defined helper function, callable from kernels and other functions.
+ *
+ * Unlike kernels, function parameters are pass-by-value scalars/vectors (no
+ * storage buffers), untyped params default to `f32`, and a function may return
+ * a value via `-> Type`.
+ */
+export interface FnDecl extends Node {
+  kind: "FnDecl";
+  name: string;
+  params: Param[];
+  /** Return type, or `undefined` for a `void` function. */
+  returnType?: TypeNode;
+  body: Block;
+}
+
 export interface Module extends Node {
   kind: "Module";
+  functions: FnDecl[];
   kernels: KernelDecl[];
 }

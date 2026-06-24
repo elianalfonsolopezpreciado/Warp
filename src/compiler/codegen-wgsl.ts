@@ -12,7 +12,16 @@
  *  - all scalar/vector parameters are packed into a single `uniform` struct at
  *    the binding directly after the storage buffers (omitted if none exist).
  */
-import type { Block, Expr, KernelDecl, Module, ScalarTypeName, Stmt, TypeNode } from "./ast.js";
+import type {
+  Block,
+  Expr,
+  FnDecl,
+  KernelDecl,
+  Module,
+  ScalarTypeName,
+  Stmt,
+  TypeNode,
+} from "./ast.js";
 import { BUILTIN_FUNCTIONS, BUILTIN_VALUES } from "./checker.js";
 
 export interface StorageBindingReflection {
@@ -82,9 +91,17 @@ class Emitter {
   private indent = 0;
   /** scalar param name -> uniform field access path */
   private scalarParams = new Set<string>();
+  /** builtin values and uniform packing only apply inside kernel bodies */
+  private inKernelBody = false;
 
   emitModule(module: Module): WgslOutput {
     const reflections: KernelReflection[] = [];
+    // User functions are emitted first so kernels (and later functions) can call
+    // them — WGSL requires define-before-use.
+    for (const fn of module.functions) {
+      this.emitFn(fn);
+      this.line("");
+    }
     for (const kernel of module.kernels) {
       reflections.push(this.emitKernel(kernel));
       this.line("");
@@ -93,6 +110,17 @@ class Emitter {
       wgsl: this.out.join("\n").trimEnd() + "\n",
       reflection: { kernels: reflections },
     };
+  }
+
+  private emitFn(fn: FnDecl): void {
+    const params = fn.params.map((p) => `${p.name}: ${typeNodeToWgsl(p.type)}`).join(", ");
+    const ret = fn.returnType ? ` -> ${typeNodeToWgsl(fn.returnType)}` : "";
+    this.line(`fn ${fn.name}(${params})${ret} {`);
+    this.indent++;
+    this.inKernelBody = false; // builtins/uniforms are not in scope here
+    this.emitBlockBody(fn.body);
+    this.indent--;
+    this.line("}");
   }
 
   private emitKernel(kernel: KernelDecl): KernelReflection {
@@ -146,7 +174,9 @@ class Emitter {
       this.line(`) {`);
     }
     this.indent++;
+    this.inKernelBody = true;
     this.emitBlockBody(kernel.body);
+    this.inKernelBody = false;
     this.indent--;
     this.line("}");
 
@@ -323,9 +353,11 @@ class Emitter {
       case "BoolLiteral":
         return expr.value ? "true" : "false";
       case "Identifier": {
-        if (this.scalarParams.has(expr.name)) return `wp_params.${expr.name}`;
-        const b = BUILTIN_VALUES[expr.name];
-        if (b) return b.wgsl;
+        if (this.inKernelBody) {
+          if (this.scalarParams.has(expr.name)) return `wp_params.${expr.name}`;
+          const b = BUILTIN_VALUES[expr.name];
+          if (b) return b.wgsl;
+        }
         return expr.name;
       }
       case "UnaryExpr":

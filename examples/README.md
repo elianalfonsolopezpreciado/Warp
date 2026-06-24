@@ -9,6 +9,7 @@ verified to produce **Dawn-valid WGSL**.
 | [`vector-add`](vector-add/add.warp) | the basics; auto read/read_write buffers |
 | [`saxpy`](saxpy/saxpy.warp) | scalar uniforms (`alpha: f32`) |
 | [`relu`](relu/relu.warp) | builtin math (`max`); NN building block |
+| [`activation`](activation/activation.warp) | **user-defined `fn` helpers** (relu/sigmoid/lerp) |
 | [`grayscale`](grayscale/grayscale.warp) | image processing; strided indexing + guard |
 | [`mandelbrot`](mandelbrot/mandelbrot.warp) | 2-D dispatch, `while`, casts |
 | [`game-of-life`](game-of-life/life.warp) | 2-D dispatch, nested loops, toroidal wrap |

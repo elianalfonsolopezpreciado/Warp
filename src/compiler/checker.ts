@@ -16,6 +16,7 @@
 import type {
   Block,
   Expr,
+  FnDecl,
   KernelDecl,
   Module,
   Param,
@@ -139,14 +140,40 @@ export function typeToString(t: Type): string {
   }
 }
 
+interface FnSignature {
+  params: Type[];
+  returnType: Type;
+}
+
 class Checker {
   private diags = new DiagnosticBag();
   private types = new Map<Expr, Type>();
   private usedBuiltins = new Set<string>();
   /** param name -> access, mutated during analysis */
   private paramAccess = new Map<string, "read" | "read_write">();
+  /** user-defined function signatures, registered before bodies are checked */
+  private functions = new Map<string, FnSignature>();
+  /** builtin values (`id`, ...) are only available inside kernel bodies */
+  private builtinsAllowed = true;
 
   check(module: Module): CheckResult {
+    // Pass 1: register all function signatures so calls can be forward/mutually
+    // referenced during checking.
+    const seenFns = new Set<string>();
+    for (const fn of module.functions) {
+      if (seenFns.has(fn.name) || BUILTIN_FUNCTIONS[fn.name]) {
+        this.diags.error("W0212", `duplicate or reserved function name '${fn.name}'`, fn.span);
+      }
+      seenFns.add(fn.name);
+      this.functions.set(fn.name, {
+        params: fn.params.map((p) => typeNodeToType(p.type)),
+        returnType: fn.returnType ? typeNodeToType(fn.returnType) : { kind: "void" },
+      });
+    }
+
+    // Pass 2: check function bodies (builtins not available here).
+    for (const fn of module.functions) this.checkFunction(fn);
+
     const seen = new Set<string>();
     for (const kernel of module.kernels) {
       if (seen.has(kernel.name)) {
@@ -161,6 +188,23 @@ class Checker {
       usedBuiltins: this.usedBuiltins,
       diagnostics: this.diags,
     };
+  }
+
+  private checkFunction(fn: FnDecl): void {
+    this.builtinsAllowed = false;
+    const scope: Scope = { vars: new Map() };
+    const seenParams = new Set<string>();
+    for (const p of fn.params) {
+      if (seenParams.has(p.name)) {
+        this.diags.error("W0211", `duplicate parameter '${p.name}'`, p.span);
+      }
+      seenParams.add(p.name);
+      const type = typeNodeToType(p.type);
+      // function params are immutable bindings (pass-by-value)
+      scope.vars.set(p.name, { type, mutable: false, isParamArray: type.kind === "array" });
+    }
+    this.checkBlock(fn.body, scope);
+    this.builtinsAllowed = true;
   }
 
   private checkKernel(kernel: KernelDecl): void {
@@ -323,6 +367,15 @@ class Checker {
         if (v) return v.type;
         const builtin = BUILTIN_VALUES[expr.name];
         if (builtin) {
+          if (!this.builtinsAllowed) {
+            this.diags.error(
+              "W0236",
+              `builtin value '${expr.name}' is only available inside a kernel, not a function`,
+              expr.span,
+              "pass it in as a function parameter instead",
+            );
+            return { kind: "error" };
+          }
           this.usedBuiltins.add(expr.name);
           return builtin.type;
         }
@@ -379,6 +432,29 @@ class Checker {
         const fn = BUILTIN_FUNCTIONS[expr.callee];
         const argTypes = expr.args.map((a) => this.inferExpr(a, scope));
         if (!fn) {
+          // user-defined function?
+          const userFn = this.functions.get(expr.callee);
+          if (userFn) {
+            if (expr.args.length !== userFn.params.length) {
+              this.diags.error(
+                "W0235",
+                `'${expr.callee}' expects ${userFn.params.length} argument(s), got ${expr.args.length}`,
+                expr.span,
+              );
+            } else {
+              userFn.params.forEach((pType, i) => {
+                const aType = argTypes[i]!;
+                if (aType.kind !== "error" && pType.kind !== "error" && !typeEquals(pType, aType)) {
+                  this.diags.error(
+                    "W0237",
+                    `argument ${i + 1} of '${expr.callee}' expects ${typeToString(pType)}, got ${typeToString(aType)}`,
+                    expr.args[i]!.span,
+                  );
+                }
+              });
+            }
+            return userFn.returnType;
+          }
           this.diags.error(
             "W0234",
             `unknown function '${expr.callee}'`,

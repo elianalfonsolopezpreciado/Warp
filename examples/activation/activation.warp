@@ -1,0 +1,25 @@
+// Neural-network style activation using user-defined helper functions.
+//
+// `fn` declarations are pass-by-value helpers callable from kernels (and from
+// other functions). Untyped function params default to `f32`.
+//
+// expect-wgsl: fn relu(x: f32) -> f32
+// expect-wgsl: fn sigmoid(x: f32) -> f32
+
+fn relu(x: f32) -> f32 {
+    return max(x, 0.0);
+}
+
+fn sigmoid(x: f32) -> f32 {
+    return 1.0 / (1.0 + exp(-x));
+}
+
+fn lerp(a: f32, b: f32, t: f32) -> f32 {
+    return a + (b - a) * t;
+}
+
+// Blend a ReLU and a sigmoid activation of the input by `mixAmount`.
+kernel activate(input, output, mixAmount: f32) {
+    let x = input[id];
+    output[id] = lerp(relu(x), sigmoid(x), mixAmount);
+}

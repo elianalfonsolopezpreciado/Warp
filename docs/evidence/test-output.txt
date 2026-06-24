@@ -1,15 +1,16 @@
 ﻿
 [1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mD:/Escitorio - Original/Escritorio/Github-Proyects/3[39m
 
- [32m✓[39m test/codegen.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1485[2mms[22m[39m
-   [33m[2m✓[22m[39m WGSL codegen[2m > [22mproduces Dawn-valid WGSL: vector add [33m392[2mms[22m[39m
- [32m✓[39m test/runtime.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 426[2mms[22m[39m
- [32m✓[39m test/parser.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m test/functions.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 322[2mms[22m[39m
+ [32m✓[39m test/codegen.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1323[2mms[22m[39m
+ [32m✓[39m test/runtime.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 438[2mms[22m[39m
+ [32m✓[39m test/parser.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 3[2mms[22m[39m
  [32m✓[39m test/checker.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 2[2mms[22m[39m
  [32m✓[39m test/lexer.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 1[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
-[2m      Tests [22m [1m[32m37 passed[39m[22m[90m (37)[39m
-[2m   Start at [22m 23:01:21
-[2m   Duration [22m 2.43s[2m (transform 116ms, setup 0ms, collect 187ms, tests 1.92s, environment 0ms, prepare 103ms)[22m
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 23:12:38
+[2m   Duration [22m 2.79s[2m (transform 126ms, setup 0ms, collect 392ms, tests 2.09s, environment 0ms, prepare 103ms)[22m
 
+warp 0.1.0

@@ -97,6 +97,13 @@ mandelbrot:
 ## The language at a glance
 
 ```rust
+// Reusable helper functions with `fn` (pass-by-value, callable from kernels).
+fn relu(x: f32) -> f32 { return max(x, 0.0); }
+
+kernel activate(input, output) {
+    output[id] = relu(input[id]);
+}
+
 // Scalar params become a uniform buffer automatically.
 kernel saxpy(x, y, out, alpha: f32) {
     out[id] = alpha * x[id] + y[id];

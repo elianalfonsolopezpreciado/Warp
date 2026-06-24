@@ -11,6 +11,7 @@ import type {
   BinaryOp,
   Block,
   Expr,
+  FnDecl,
   KernelDecl,
   LetStmt,
   Module,
@@ -82,10 +83,15 @@ class Parser {
 
   parse(): Module {
     const kernels: KernelDecl[] = [];
+    const functions: FnDecl[] = [];
     const start = this.peek().span;
     while (!this.isAtEnd()) {
       try {
-        kernels.push(this.parseKernel());
+        if (this.check("fn")) {
+          functions.push(this.parseFn());
+        } else {
+          kernels.push(this.parseKernel());
+        }
       } catch (e) {
         if (e instanceof ParseError) {
           this.synchronize();
@@ -97,7 +103,7 @@ class Parser {
     if (this.diags.hasErrors) {
       throw new WarpError(this.diags.items, this.source, this.fileName);
     }
-    return { kind: "Module", kernels, span: this.spanFrom(start) };
+    return { kind: "Module", functions, kernels, span: this.spanFrom(start) };
   }
 
   // --- declarations -------------------------------------------------------
@@ -133,7 +139,7 @@ class Parser {
     const params: Param[] = [];
     if (!this.check("rparen")) {
       do {
-        params.push(this.parseParam());
+        params.push(this.parseParam("buffer"));
       } while (this.match("comma"));
     }
     this.expect("rparen", "')' to close parameter list");
@@ -141,18 +147,47 @@ class Parser {
     return { kind: "KernelDecl", name, params, body, workgroupSize, span: this.spanFrom(kw.span) };
   }
 
-  private parseParam(): Param {
+  private parseFn(): FnDecl {
+    const kw = this.expect("fn", "'fn' keyword");
+    const name = this.expect("ident", "function name").value;
+    this.expect("lparen", "'(' after function name");
+    const params: Param[] = [];
+    if (!this.check("rparen")) {
+      do {
+        params.push(this.parseParam("scalar"));
+      } while (this.match("comma"));
+    }
+    this.expect("rparen", "')' to close parameter list");
+    let returnType: TypeNode | undefined;
+    if (this.match("arrow")) returnType = this.parseType();
+    const body = this.parseBlock();
+    return {
+      kind: "FnDecl",
+      name,
+      params,
+      body,
+      span: this.spanFrom(kw.span),
+      ...(returnType ? { returnType } : {}),
+    };
+  }
+
+  /**
+   * Parse a parameter. Untyped kernel params default to `array<f32>` (a storage
+   * buffer); untyped function params default to scalar `f32` (pass-by-value).
+   */
+  private parseParam(defaultKind: "buffer" | "scalar"): Param {
     const nameTok = this.expect("ident", "parameter name");
     let type: TypeNode;
     if (this.match("colon")) {
       type = this.parseType();
-    } else {
-      // Untyped params default to `array<f32>` — the common GPU buffer case.
+    } else if (defaultKind === "buffer") {
       type = {
         kind: "ArrayType",
         element: { kind: "ScalarType", name: "f32", span: nameTok.span },
         span: nameTok.span,
       };
+    } else {
+      type = { kind: "ScalarType", name: "f32", span: nameTok.span };
     }
     return { kind: "Param", name: nameTok.value, type, span: this.spanFrom(nameTok.span) };
   }

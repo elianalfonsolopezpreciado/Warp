@@ -17,7 +17,7 @@ a dated promise.
 
 ## v0.2 — Language depth
 
-- [ ] User-defined functions (`fn helper(x: f32) -> f32 { ... }`)
+- [x] User-defined functions (`fn helper(x: f32) -> f32 { ... }`)
 - [ ] `let`/`const` module-level constants
 - [ ] More types: matrices (`mat2..4`), array length intrinsic
 - [ ] `break` / `continue`
