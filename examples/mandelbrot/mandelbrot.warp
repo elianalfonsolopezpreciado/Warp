@@ -1,0 +1,27 @@
+// Mandelbrot set: a classic 2-D, embarrassingly-parallel workload.
+//
+// Uses `global_id.x` / `global_id.y` for the pixel coordinate. Dispatch with a
+// 2-D workgroup grid: { workgroups: [ceil(w/8), ceil(h/8), 1] }.
+//
+// expect-wgsl: @workgroup_size(8, 8, 1)
+// expect-wgsl: global_invocation_id
+
+@workgroup_size(8, 8)
+kernel mandelbrot(out: array<u32>, width: u32, height: u32, max_iter: u32) {
+    let px = global_id.x;
+    let py = global_id.y;
+    if (px < width && py < height) {
+        let x0 = float(px) / float(width) * 3.5 - 2.5;
+        let y0 = float(py) / float(height) * 2.0 - 1.0;
+        var x = 0.0;
+        var y = 0.0;
+        var iter = 0u;
+        while (x * x + y * y <= 4.0 && iter < max_iter) {
+            let xtemp = x * x - y * y + x0;
+            y = 2.0 * x * y + y0;
+            x = xtemp;
+            iter += 1u;
+        }
+        out[py * width + px] = iter;
+    }
+}

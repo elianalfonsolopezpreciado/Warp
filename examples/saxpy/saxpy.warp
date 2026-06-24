@@ -1,0 +1,10 @@
+// SAXPY: single-precision a*x + y, the "hello world" of BLAS.
+//
+// Scalar parameters (`alpha`) are packed into a uniform buffer automatically.
+//
+// expect-wgsl: struct SaxpyParams
+// expect-wgsl: wp_params.alpha
+
+kernel saxpy(x, y, out, alpha: f32) {
+    out[id] = alpha * x[id] + y[id];
+}

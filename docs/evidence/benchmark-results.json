@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-06-24T04:54:11.710Z",
+  "node": "v24.11.1",
+  "benchmarks": {
+    "compile": {
+      "description": "Warp source -> WGSL + reflection",
+      "msPerCompile": 0.0127,
+      "compilesPerSecond": 78972
+    },
+    "gpu": {
+      "description": "vector-add, 1048576 f32 elements, 200 iters",
+      "elements": 1048576,
+      "warpMsPerDispatch": 110.1034,
+      "handWrittenMsPerDispatch": 110.2429,
+      "overheadPercent": -0.13,
+      "warpThroughputGElemPerSec": 0.01
+    }
+  }
+}

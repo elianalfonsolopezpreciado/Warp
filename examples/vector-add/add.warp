@@ -1,0 +1,12 @@
+// Element-wise vector addition: out = a + b
+//
+// `id` is the flattened global invocation index. Untyped parameters default to
+// `array<f32>`. The compiler infers that `out` is written (read_write storage)
+// while `a` and `b` are read-only.
+//
+// expect-wgsl: var<storage, read_write> out
+// expect-wgsl: var<storage, read> a
+
+kernel add(a, b, out) {
+    out[id] = a[id] + b[id];
+}

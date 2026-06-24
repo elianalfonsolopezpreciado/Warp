@@ -1,0 +1,9 @@
+﻿[1mWarp doctor[0m [2mv0.1.0[0m
+
+[36mNode[0m        v24.11.1
+[36mPlatform[0m    win32 x64
+[36mCompiler[0m    [32mok[0m [2m(self-test)[0m
+[36mWebGPU[0m      [2mnot available in this Node runtime[0m
+[2m            → run kernels in a WebGPU browser, or inject a device via Warp.create({ device }).[0m
+
+[32mDoctor finished.[0m

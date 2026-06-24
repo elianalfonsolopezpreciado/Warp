@@ -1,0 +1,15 @@
+// Image processing: convert RGBA pixels to luminance (grayscale).
+//
+// `rgba` holds 4 floats per pixel; `gray` holds 1. The `n` uniform guards the
+// tail so out-of-range invocations do nothing.
+//
+// expect-wgsl: 0.299
+
+kernel grayscale(rgba, gray, n: u32) {
+    if (id < n) {
+        let r = rgba[id * 4u + 0u];
+        let g = rgba[id * 4u + 1u];
+        let b = rgba[id * 4u + 2u];
+        gray[id] = 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+}

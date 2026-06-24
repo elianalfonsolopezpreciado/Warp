@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
+.warp-cache/
+
+# generated compiler artifacts (examples are sources, not build output)
+examples/**/*.wgsl
+examples/**/*.reflection.json
+/*.wgsl
+/*.reflection.json
+_*.mjs

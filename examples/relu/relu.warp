@@ -1,0 +1,7 @@
+// ReLU activation, a building block of neural-network inference.
+//
+// expect-wgsl: max(x[wp_gid.x], 0.0)
+
+kernel relu(x, out) {
+    out[id] = max(x[id], 0.0);
+}

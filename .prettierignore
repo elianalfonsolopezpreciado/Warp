@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+docs/evidence
+*.wgsl
+*.reflection.json
+test/snapshots

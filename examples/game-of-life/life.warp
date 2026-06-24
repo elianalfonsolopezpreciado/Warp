@@ -1,0 +1,33 @@
+// Conway's Game of Life: one simulation step, toroidal (wrap-around) grid.
+//
+// Reads `current`, writes `next`. Each cell is 0 (dead) or 1 (alive).
+// Dispatch with a 2-D grid: { workgroups: [ceil(w/8), ceil(h/8), 1] }.
+//
+// expect-wgsl: @workgroup_size(8, 8, 1)
+
+@workgroup_size(8, 8)
+kernel life(current: array<u32>, next: array<u32>, width: u32, height: u32) {
+    let x = global_id.x;
+    let y = global_id.y;
+    if (x < width && y < height) {
+        var neighbors = 0u;
+        for (var dy = -1; dy <= 1; dy += 1) {
+            for (var dx = -1; dx <= 1; dx += 1) {
+                if (dx != 0 || dy != 0) {
+                    let nx = (int(x) + dx + int(width)) % int(width);
+                    let ny = (int(y) + dy + int(height)) % int(height);
+                    neighbors += current[ny * int(width) + nx];
+                }
+            }
+        }
+        let idx = y * width + x;
+        let alive = current[idx];
+        var alive_next = 0u;
+        if (alive == 1u) {
+            if (neighbors == 2u || neighbors == 3u) { alive_next = 1u; }
+        } else {
+            if (neighbors == 3u) { alive_next = 1u; }
+        }
+        next[idx] = alive_next;
+    }
+}

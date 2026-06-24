@@ -1,0 +1,79 @@
+{
+  "name": "warp-gpu",
+  "version": "0.1.0",
+  "description": "GPU-first language and compiler. Write simple kernels, get validated WGSL + a WebGPU runtime — no CUDA, WGSL, or Vulkan knowledge required.",
+  "type": "module",
+  "bin": {
+    "warp": "dist/cli/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "import": "./dist/compiler/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "gpu",
+    "webgpu",
+    "wgsl",
+    "compiler",
+    "language",
+    "compute",
+    "shader",
+    "parallel",
+    "spir-v"
+  ],
+  "author": "Elian Alfonso Lopez Preciado",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elianalfonsolopezpreciado/Warp.git"
+  },
+  "homepage": "https://github.com/elianalfonsolopezpreciado/Warp#readme",
+  "bugs": {
+    "url": "https://github.com/elianalfonsolopezpreciado/Warp/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "@kmamal/gpu": "^0.2.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@types/node": "^22.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "@webgpu/types": "^0.1.52",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
