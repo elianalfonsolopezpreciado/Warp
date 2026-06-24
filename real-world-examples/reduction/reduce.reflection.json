@@ -1,0 +1,56 @@
+{
+  "kernels": [
+    {
+      "name": "reduce_step",
+      "entryPoint": "reduce_step",
+      "workgroupSize": [
+        256,
+        1,
+        1
+      ],
+      "storage": [
+        {
+          "kind": "storage",
+          "name": "input",
+          "binding": 0,
+          "access": "read",
+          "elementType": "f32"
+        },
+        {
+          "kind": "storage",
+          "name": "output",
+          "binding": 1,
+          "access": "read_write",
+          "elementType": "f32"
+        }
+      ],
+      "uniform": {
+        "kind": "uniform",
+        "binding": 2,
+        "fields": [
+          {
+            "name": "n",
+            "type": "u32"
+          }
+        ]
+      },
+      "params": [
+        {
+          "name": "input",
+          "role": "buffer",
+          "type": "f32"
+        },
+        {
+          "name": "output",
+          "role": "buffer",
+          "type": "f32"
+        },
+        {
+          "name": "n",
+          "role": "scalar",
+          "type": "u32"
+        }
+      ]
+    }
+  ]
+}

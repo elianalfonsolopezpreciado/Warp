@@ -1,0 +1,28 @@
+kernel gaussian_blur(input, output, width: u32, height: u32) {
+    let x = int(global_id.x);
+    let y = int(global_id.y);
+
+    if (x < int(width) && y < int(height)) {
+        // Simple 3x3 Gaussian kernel approximation
+        // 1 2 1
+        // 2 4 2
+        // 1 2 1  / 16
+
+        var sum = 0.0;
+
+        for (var dy = -1; dy <= 1; dy += 1) {
+            for (var dx = -1; dx <= 1; dx += 1) {
+                let nx = clamp(x + dx, 0, int(width) - 1);
+                let ny = clamp(y + dy, 0, int(height) - 1);
+
+                var weight = 1.0;
+                if (dx == 0 && dy == 0) { weight = 4.0; }
+                else if (dx == 0 || dy == 0) { weight = 2.0; }
+
+                sum += input[uint(ny) * width + uint(nx)] * weight;
+            }
+        }
+
+        output[uint(y) * width + uint(x)] = sum / 16.0;
+    }
+}

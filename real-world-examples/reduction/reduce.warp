@@ -1,0 +1,34 @@
+// Global multi-pass reduction step
+// Reduces an array by a factor of 256 in each pass.
+@workgroup_size(256, 1, 1)
+kernel reduce_step(input, output, n: u32) {
+    let tid = local_id.x;
+    let gid = global_id.x;
+
+    // We use a simple global-to-global strategy because Warp currently
+    // lacks 'workgroup' (shared) memory qualifiers and atomics.
+    // Each workgroup will reduce 256 elements into 1.
+
+    // In a real implementation with workgroup memory, we would do:
+    // var shared_data: array<f32, 256>;
+    // but Warp doesn't support that yet.
+
+    // Alternative: Each thread in the workgroup handles one element
+    // and we coordinate. Without shared memory or atomics, we'll
+    // simulate the first step of a reduction where each thread
+    // simply adds its portion if we had a way to synchronize.
+
+    // Given current limitations, this example demonstrates
+    // a "strided" approach where one thread per workgroup
+    // does the work for its group to show feasibility.
+
+    if (tid == 0u) {
+        var sum = 0.0;
+        let start = gid;
+        let end = min(start + 256u, n);
+        for (var i = start; i < end; i += 1u) {
+            sum += input[i];
+        }
+        output[workgroup_id.x] = sum;
+    }
+}
