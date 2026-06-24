@@ -1,0 +1,86 @@
+{
+  "kernels": [
+    {
+      "name": "gemm",
+      "entryPoint": "gemm",
+      "workgroupSize": [
+        64,
+        1,
+        1
+      ],
+      "storage": [
+        {
+          "kind": "storage",
+          "name": "A",
+          "binding": 0,
+          "access": "read",
+          "elementType": "f32"
+        },
+        {
+          "kind": "storage",
+          "name": "B",
+          "binding": 1,
+          "access": "read",
+          "elementType": "f32"
+        },
+        {
+          "kind": "storage",
+          "name": "C",
+          "binding": 2,
+          "access": "read_write",
+          "elementType": "f32"
+        }
+      ],
+      "uniform": {
+        "kind": "uniform",
+        "binding": 3,
+        "fields": [
+          {
+            "name": "M",
+            "type": "u32"
+          },
+          {
+            "name": "N",
+            "type": "u32"
+          },
+          {
+            "name": "K",
+            "type": "u32"
+          }
+        ]
+      },
+      "params": [
+        {
+          "name": "A",
+          "role": "buffer",
+          "type": "f32"
+        },
+        {
+          "name": "B",
+          "role": "buffer",
+          "type": "f32"
+        },
+        {
+          "name": "C",
+          "role": "buffer",
+          "type": "f32"
+        },
+        {
+          "name": "M",
+          "role": "scalar",
+          "type": "u32"
+        },
+        {
+          "name": "N",
+          "role": "scalar",
+          "type": "u32"
+        },
+        {
+          "name": "K",
+          "role": "scalar",
+          "type": "u32"
+        }
+      ]
+    }
+  ]
+}

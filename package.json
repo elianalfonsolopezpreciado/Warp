@@ -1,6 +1,6 @@
 {
   "name": "warp-gpu",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "GPU-first language and compiler. Write simple kernels, get validated WGSL + a WebGPU runtime — no CUDA, WGSL, or Vulkan knowledge required.",
   "type": "module",
   "bin": {
@@ -62,7 +62,7 @@
   "engines": {
     "node": ">=18"
   },
-  "optionalDependencies": {
+  "dependencies": {
     "@kmamal/gpu": "^0.2.1"
   },
   "devDependencies": {
